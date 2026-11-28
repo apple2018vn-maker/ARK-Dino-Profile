@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hồ sơ Dino ARK</title>
+<script type="application/json" id="claude-artifacts-manifest">{"permissions":["full-access"]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Be+Vietnam+Pro:wght@400;500;700&display=swap">
+<style>
+/* VOICE everyday tool for players: dense, exact, quick to scan
+   IDEA a survivor's field dossier: specimen card with stat sheet and dye swatches
+   PICTURE the live stat sheet with level bars and big result figures, plus six large region swatches
+   COLOUR white / deep jungle green band / moss tint panels / coral accent for results
+   TYPE Chakra Petch (angular, game HUD) + Be Vietnam Pro
+   LAYOUT laptop: species list left, dossier right; phone: search on top, dossier stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1311);--ink:light-dark(#14201a,#e6ede8);--mut:light-dark(#55665c,#9fb0a6);--band:light-dark(#0d3b2e,#0a2a21);--bandink:#eaf5ee;--tint:light-dark(#eef4ef,#16201b);--line:light-dark(#d5e0d8,#2a3831);--acc:light-dark(#e2471f,#ff7650);--bar:light-dark(#2f7a57,#4fb486);--bar2:light-dark(#e2471f,#ff7650)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Chakra Petch","Be Vietnam Pro",sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0}
+button,input,select{font:inherit;color:inherit}
+.top{background:var(--band);color:var(--bandink);padding:18px max(4vw,16px) 20px}
+.toprow{max-width:1320px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+.top h1{font-size:clamp(26px,3.4vw,36px);flex:1 1 auto}
+.seg{display:inline-flex;border:1px solid #ffffff55;border-radius:8px;overflow:hidden}
+.seg button{background:none;border:0;padding:0 16px;min-height:44px;cursor:pointer;color:var(--bandink);font-weight:500}
+.seg button[aria-pressed=true]{background:var(--bandink);color:#0d3b2e}
+.seg button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible,.sw:focus-visible,.li:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.top label{font-size:14px;display:flex;gap:6px;align-items:center}
+.top select{min-height:44px;border-radius:8px;border:1px solid #ffffff55;background:#ffffff14;padding:0 10px;color:var(--bandink)}
+.top select option{color:#14201a}
+.wrap{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:300px minmax(0,1fr);gap:28px;padding:22px max(4vw,16px) 40px}
+.side{position:sticky;top:12px;align-self:start;display:flex;flex-direction:column;gap:10px;max-height:calc(100vh - 24px)}
+#q{width:100%;min-height:46px;font-size:16px;border:1.5px solid var(--line);border-radius:10px;padding:0 14px;background:var(--bg)}
+.chk{font-size:14px;color:var(--mut);display:flex;gap:8px;align-items:center;min-height:32px}
+.chk input{width:18px;height:18px;accent-color:var(--bar)}
+#list{overflow-y:auto;border:1px solid var(--line);border-radius:10px;flex:1;min-height:200px}
+.li{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 12px;cursor:pointer}
+.li:hover{background:var(--tint)}
+.li[aria-current=true]{background:var(--band);color:var(--bandink)}
+.li small{display:block;font-size:13px;opacity:.75}
+.cnt{font-size:13px;color:var(--mut)}
+.head{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end;justify-content:space-between;border-bottom:2px solid var(--ink);padding-bottom:12px}
+.head h2{font-size:clamp(32px,4.4vw,48px)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:2px 10px;background:var(--tint)}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:1px;background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:18px 0}
+.big div{background:var(--bg);padding:12px 14px;outline:1px solid var(--line)}
+.big b{display:block;font:700 clamp(24px,3vw,32px)/1.1 "Chakra Petch",sans-serif;white-space:nowrap}
+.big div:first-child b{color:var(--acc)}
+.big span{font-size:13px;color:var(--mut)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end;background:var(--tint);border-radius:12px;padding:14px;margin-bottom:14px}
+.ctl label{display:flex;flex-direction:column;font-size:13px;color:var(--mut);gap:4px}
+.ctl input[type=number]{width:6.5em;min-height:44px;border:1.5px solid var(--line);border-radius:8px;padding:0 8px;font-size:16px;background:var(--bg)}
+.ctl .chk{min-height:44px;color:var(--ink)}
+.btn{min-height:44px;border-radius:8px;border:1.5px solid var(--ink);background:var(--bg);padding:0 14px;cursor:pointer;font-weight:500}
+.btn:hover{background:var(--ink);color:var(--bg)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
+th{font-size:13px;color:var(--mut);font-weight:500;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sheet input{width:4.2em;min-height:40px;border:1.5px solid var(--line);border-radius:7px;text-align:right;padding:0 6px;font-size:16px;background:var(--bg)}
+.sheet input:disabled{opacity:.35}
+.val{font:700 18px "Chakra Petch",sans-serif;white-space:nowrap}
+.barc{width:26%;min-width:90px}
+.bar{height:12px;background:var(--tint);border-radius:3px;overflow:hidden;display:flex}
+.bar i{display:block;height:100%;background:var(--bar)}
+.bar i+i{background:var(--bar2)}
+.sname small{display:block;font-size:12px;color:var(--mut)}
+section{margin-top:34px}
+section>h3{font-size:24px;margin-bottom:6px}
+.note{font-size:14px;color:var(--mut);margin:4px 0 12px}
+.regions{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:14px}
+.reg{border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.reg .face{height:84px;padding:10px 12px;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;text-shadow:0 1px 3px #000a}
+.reg .face b{font:700 18px "Chakra Petch",sans-serif}
+.reg .face span{font-size:13px}
+.pal{display:flex;flex-wrap:wrap;gap:4px;padding:10px}
+.sw{width:28px;height:28px;border-radius:5px;border:1px solid #0003;cursor:pointer;padding:0}
+.sw[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
+.reg.off{opacity:.5}
+#main > section[id] > h3{display:flex;align-items:center;justify-content:space-between;gap:10px}.fold{font-size:14px;font-weight:500;font-family:inherit;line-height:1.2;border:1px solid var(--line);background:var(--bg);color:var(--mut);border-radius:8px;padding:4px 12px;cursor:pointer}.fold:hover{color:inherit}section.closed > :not(h3){display:none!important}
+.wtop{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}.wfoot{padding:0 16px 10px}.lnk{background:none;border:0;color:var(--mut);text-decoration:underline;cursor:pointer;font:inherit;font-size:13px;padding:0}.lnk:empty{display:none}.trn{font-style:italic}
+.btn.danger{color:#b3261e;border-color:#b3261e}.btn.danger.armed{background:#b3261e;color:#fff}
+.wdet{margin-top:14px;display:flex;flex-direction:column;gap:8px}.wd{border:1px solid var(--line);border-radius:10px;background:var(--bg)}.wd summary{cursor:pointer;padding:10px 14px;font:700 16px "Chakra Petch",sans-serif}.wdb{padding:0 16px 12px;line-height:1.55}.wdb h5{font-size:15px;margin:14px 0 4px}.wdb p{margin:6px 0}.wdb ul{margin:4px 0;padding-left:22px}.wdb ul ul{list-style:circle}
+.colwrap{display:grid;grid-template-columns:minmax(220px,340px) minmax(0,1fr);gap:16px;align-items:start}.colwrap .regions{grid-template-columns:repeat(auto-fit,minmax(13.5em,1fr))}.colpic{position:sticky;top:12px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--tint);display:flex;flex-direction:column;gap:4px;text-align:center}.colpic canvas{width:100%;height:auto;aspect-ratio:1}
+@media(max-width:760px){.colwrap{grid-template-columns:minmax(0,1fr)}.colpic{top:0;z-index:2;max-width:230px;margin:0 auto;width:100%}}
+.pick{display:flex;gap:6px;padding:10px 12px 0}.pick .cid{flex:1;min-width:0;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit}.pick .cid.bad{border-color:#c0392b;outline:1px solid #c0392b}.btn.sm{padding:6px 10px;font-size:14px}
+.reg.off .face{background:repeating-linear-gradient(45deg,var(--tint) 0 8px,var(--bg) 8px 16px);color:var(--mut);text-shadow:none}
+.cmd{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.cmd code{flex:1 1 320px;background:var(--tint);border-radius:8px;padding:10px 12px;font-size:14px;overflow-wrap:anywhere}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:1px;background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.facts div{background:var(--bg);padding:10px 14px;outline:1px solid var(--line)}
+.facts span{display:block;font-size:13px;color:var(--mut)}
+.facts b{font-weight:700;white-space:nowrap}
+.head{align-items:stretch}
+.who{margin:6px 0 0;font-weight:500}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
+.btn.pri{background:var(--band);color:var(--bandink);border-color:var(--band)}
+.btn.pri:hover{background:var(--acc);border-color:var(--acc)}
+.pic{width:min(300px,42vw);display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.pic canvas{width:100%;height:auto;aspect-ratio:1}
+.pic span{font-size:12px;color:var(--mut);text-align:center}
+.impgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(20em,1fr));gap:14px}
+.panel{background:var(--tint);border-radius:12px;padding:14px}
+h4{font:700 18px "Chakra Petch",sans-serif;margin:0 0 4px}
+section>h4{margin-top:18px}
+.panel code{overflow-wrap:anywhere;font-size:13px}
+.drop{display:flex;align-items:center;justify-content:center;text-align:center;min-height:110px;border:2px dashed var(--bar);border-radius:10px;padding:14px;cursor:pointer;background:var(--bg)}
+.drop.over{background:var(--band);color:var(--bandink)}
+.auto{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.auto .mrow input[type=text]{width:100%;flex:1 1 22em}
+.auto .on{color:var(--bar);font-weight:700}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.mrow,.mstats{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;margin-bottom:10px}
+.mstats label,.mrow label{display:flex;flex-direction:column;font-size:13px;color:var(--mut);gap:3px}
+.mstats input,.mrow input,.mrow select{width:7.5em;min-height:44px;border:1.5px solid var(--line);border-radius:8px;padding:0 8px;font-size:16px;background:var(--bg)}
+.mrow input[type=text]{width:12em}
+.msg{margin:12px 0;font-size:15px}
+.msg.err{color:var(--acc)}
+.msg:empty{display:none}
+#libbox{margin-top:16px;border:1px solid var(--line);border-radius:12px;padding:4px 14px 10px}
+#libbox summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
+#libbox summary::-webkit-details-marker{display:none}
+#libbox summary::before{content:"▸";font-size:14px;transition:transform .15s}
+#libbox[open] summary::before{transform:rotate(90deg)}
+#libbox .sum{font:700 18px "Chakra Petch",sans-serif}
+.libbar{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
+.libbar input,.libbar select{min-height:40px;border:1.5px solid var(--line);border-radius:8px;padding:0 10px;font-size:15px;background:var(--bg)}
+.libbar input{flex:1 1 14em}
+.lt{width:100%;font-size:14px}
+.lt td,.lt th{padding:5px 6px}
+.lt tr.r{cursor:pointer}
+.lt tr.r:hover{background:var(--tint)}
+.lt tr.cur{background:var(--tint);box-shadow:inset 3px 0 0 var(--bar)}
+.lt .nm{font-weight:700}
+.lt .nm small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.lt .w{color:var(--acc);font-size:12px}
+.dots{display:inline-flex;gap:2px}
+.dots i{width:12px;height:12px;border-radius:50%;border:1px solid #0003}
+.x{border:0;background:none;color:var(--mut);font-size:18px;min-width:36px;min-height:36px;cursor:pointer;border-radius:6px}
+.x:hover{background:var(--acc);color:#fff}
+.more{margin-top:8px}
+.libwrap{max-height:460px;overflow:auto;border-top:1px solid var(--line)}
+.lt thead th{position:sticky;top:0;background:var(--bg);z-index:1}
+@media(max-width:600px){.lt .hm{display:none}.lt td,.lt th{padding:5px 3px}.libbar select{flex:1 1 40%}}
+.cr{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.cr b{font-weight:700}
+.cr small{color:var(--mut);font-size:13px}
+.cr .dots{display:flex;gap:3px}
+.cr .dots i{width:16px;height:16px;border-radius:50%;border:1px solid #0003}
+.cr .row{display:flex;gap:8px}
+.cr .btn{min-height:36px;padding:0 10px;font-size:14px}
+#cardout img{max-width:100%;border:1px solid var(--line);border-radius:10px;margin-top:12px;display:block}
+footer{border-top:1px solid var(--line);margin-top:40px;padding-top:14px;font-size:13px;color:var(--mut)}
+footer a{color:inherit}
+.load{padding:40px 0;color:var(--mut)}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.side{position:static;max-height:none}#list{max-height:260px}}
+@media(max-width:600px){.pic{width:100%;max-width:280px;margin:0 auto}.head{flex-direction:column}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.barc{display:none}.sheet input{width:3.4em}.val{font-size:15px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="toprow">
+    <h1>Hồ sơ Dino ARK</h1>
+    <div class="seg" role="group" aria-label="Phiên bản game">
+      <button id="g-asa" data-g="asa" aria-pressed="true">ASA</button>
+      <button id="g-ase" data-g="ase" aria-pressed="false">ASE</button>
+    </div>
+    <label for="srv">Server
+      <select id="srv"><option value="off">Official</option><option value="sp">Official + Singleplayer</option></select>
+    </label>
+  </div>
+</header>
+<div class="wrap">
+  <aside class="side">
+    <input id="q" type="search" placeholder="Tìm loài, ví dụ: rex, wyvern…" autocomplete="off" aria-label="Tìm loài">
+    <label class="chk"><input type="checkbox" id="all"> Hiện cả boss, nhiệm vụ, biến thể không thuần được</label>
+    <div class="cnt" id="cnt"></div>
+    <div id="list" role="list"></div>
+  </aside>
+  <main id="main"><div class="load">Đang tải dữ liệu loài…</div></main>
+</div>
+<script>
+{
+const STAT=[["Máu","Health"],["Thể lực","Stamina"],["Độ ngất","Torpidity"],["Oxy","Oxygen"],["Thức ăn","Food"],["Nước","Water"],["Nhiệt độ","Temperature"],["Trọng lượng","Weight"],["Sát thương","Melee"],["Tốc độ","Speed"],["Kháng chịu","Fortitude"],["Chế tạo","Crafting"]];
+const PCT=new Set([8,9,11]);
+const DEF_IM=[0.2,0,0.2,0,0.2,0.2,0,0.2,0.2,0,0,0];
+const SM_OFF={0:[.14,.44,.2,1],8:[.14,.44,.17,1]};
+const SM_SP={0:[3.57142857,2.27272727,2.125,1],8:[3.57142857,2.27272727,2.35294118,1]};
+const SP_BREED={hatch:10,mature:36.799,mating:.125};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const store={get(k,d){try{const v=localStorage.getItem("arkdossier."+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("arkdossier."+k,JSON.stringify(v))}catch(e){}}};
+
+const st={game:store.get("game","asa"),srv:store.get("srv","off"),all:false,q:"",sel:null,
+  wild:[],mut:[],dom:[],te:95,ib:0,tamed:true,speedDom:false,col:[0,0,0,0,0,0],allCol:false};
+const DB={};let COLORS=null;
+
+const fmtN=(v,i)=>PCT.has(i)?(v*100).toLocaleString("vi-VN",{maximumFractionDigits:1})+"%":v.toLocaleString("vi-VN",{maximumFractionDigits:1});
+function dur(sec){if(!sec)return"—";sec=Math.round(sec);const d=Math.floor(sec/86400),h=Math.floor(sec%86400/3600),m=Math.floor(sec%3600/60),s=sec%60;
+  return d?`${d} ngày ${h} giờ`:h?`${h} giờ ${m} phút`:m?`${m} phút ${s} giây`:`${s} giây`}
+const label=sp=>(sp.v.length?sp.v.join(", "):"Bản gốc")+(sp.x?" · "+sp.x:"");
+const statName=(sp,i)=>sp.sn&&sp.sn[i]?[sp.sn[i],STAT[i][1]]:STAT[i];
+
+function params(sp,i){const r=sp.s[i];if(!r)return null;let[B,Iw,Id,Ta,Tm]=r;
+  const m=SM_OFF[i]||[1,1,1,1];Ta*=Ta>0?m[0]:1;Tm*=Tm>0?m[1]:1;Id*=m[2];Iw*=m[3];
+  if(st.srv==="sp"&&SM_SP[i]){const q=SM_SP[i];Ta*=Ta>0?q[0]:1;Tm*=Tm>0?q[1]:1;Id*=q[2];Iw*=q[3]}
+  return{B,Iw,Id,Ta,Tm}}
+function calc(sp,i,lw,lm,ld,tamed,te,ib,raw,noTm){const p=params(sp,i);if(!p||(!p.B&&!((sp.la||0)>>i&1)))return 0;if(noTm===undefined?(st.noTm||[]).includes(i):noTm)p.Tm=0;
+  let add=0,dm=1,im=1,hp=1;
+  if(tamed){add=p.Ta;let a=p.Tm;if(a>=0)a*=te;dm=1+a;const IM=sp.im||DEF_IM;if(ib>0&&IM[i])im=1+IM[i]*ib;if(i===0&&sp.h)hp=sp.h}else ld=0;
+  const mm=sp.mm?sp.mm[i]:1,wi=lw*p.Iw+lm*p.Iw*mm,di=ld*p.Id;
+  let r=(sp.la&(1<<i))?((p.B+wi)*hp*im+add)*dm+di:(p.B*(1+wi)*hp*im+add)*dm*(1+di);
+  if(r<=0)return 0;if(sp.cap&&sp.cap[i]!=null)r=Math.min(r,sp.cap[i]);
+  if(raw)return r;const k=PCT.has(i)?1000:10;return Math.round(r*k)/k}
+const shown=sp=>STAT.map((_,i)=>i).filter(i=>(sp.d>>i)&1&&sp.s[i]);
+const canWild=(sp,i)=>i!==2&&sp.s[i]&&sp.s[i][1]!==0&&!((sp.sk||0)>>i&1);
+const canDom=(sp,i)=>i!==2&&sp.s[i]&&sp.s[i][2]!==0&&(i!==9||st.speedDom);
+
+function spread(sp,lvl){const el=shown(sp).filter(i=>canWild(sp,i));st.wild=Array(12).fill(0);let pts=Math.max(0,lvl-1),k=0;
+  while(pts>0&&el.length){st.wild[el[k%el.length]]++;pts--;k++}}
+
+async function loadGame(g){if(DB[g])return DB[g];const r=await fetch(g+".json");DB[g]=await r.json();return DB[g]}
+
+function renderList(){const L=DB[st.game]||[];const q=norm(st.q.trim());
+  const items=L.map((sp,ix)=>[sp,ix]).filter(([sp])=>(st.all||sp.main)&&(!q||norm(sp.n+" "+sp.v.join(" ")+" "+(sp.x||"")).includes(q)));
+  $("cnt").textContent=items.length+" loài";
+  $("list").innerHTML=items.slice(0,600).map(([sp,ix])=>`<button class="li" role="listitem" data-ix="${ix}" aria-current="${ix===st.sel}">${esc(sp.n)}${sp.v.length||sp.x?`<small>${esc(sp.v.concat(sp.x?[sp.x]:[]).join(", "))}</small>`:""}</button>`).join("")||`<div class="note" style="padding:12px">Không tìm thấy loài nào.</div>`}
+
+function pick(ix,keepPts){st.sel=ix;st.cur=null;st.noTm=[];const sp=DB[st.game][ix];store.set("sp."+st.game,sp.n+"|"+sp.v.join(",")+"|"+(sp.x||""));
+  if(!keepPts){spread(sp,150);st.mut=Array(12).fill(0);st.dom=Array(12).fill(0)}
+  st.col=(sp.c||[]).map(r=>r&&r[1].length?r[1][Math.floor(r[1].length*0.37)]:-1);while(st.col.length<6)st.col.push(-1);
+  renderList();renderMain()}
+
+function renderMain(){const sp=DB[st.game][st.sel];if(!sp)return;
+  const tags=[st.game.toUpperCase(),label(sp)];if(sp.f)tags.push("Bay");if(sp.ng)tags.push("Không phân giới tính");
+  if(sp.t[0])tags.push("Thuần bằng cách đánh ngất");if(sp.t[1])tags.push("Thuần không bạo lực");if(!sp.t[0]&&!sp.t[1])tags.push(sp.b?"Chỉ có từ trứng hoặc sinh sản":"Không thuần được");
+  $("main").innerHTML=`
+  <div class="head"><div><h2>${esc(sp.n)}</h2>${st.cur?`<p class="who">${esc(curLine())}</p>`:""}<div class="tags">${tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>
+    <div class="acts"><button class="btn" id="go-imp">Nhập dino từ game</button><button class="btn pri" id="go-card">Xuất ảnh thẻ</button><a class="btn wiki" href="https://ark.wiki.gg/wiki/${encodeURIComponent(sp.n.replace(/ /g,"_"))}" target="_blank" rel="noopener">Xem trên ARK Wiki</a></div></div>
+</div>
+  <div class="big" id="big"></div>
+  <div class="ctl">
+    <label for="lv">Level hoang dã<input id="lv" type="number" min="1" max="1000" value="${1+sumWild()}"></label>
+    <button class="btn" id="spread">Chia đều điểm</button>
+    <label class="chk"><input type="checkbox" id="tamed" ${st.tamed?"checked":""}> Đã thuần</label>
+    <label for="te">Hiệu quả thuần (%)<input id="te" type="number" min="0" max="100" step="0.1" value="${st.te}"></label>
+    <label for="ib">Imprint (%)<input id="ib" type="number" min="0" max="100" step="0.1" value="${st.ib}"></label>
+    <label class="chk"><input type="checkbox" id="spd" ${st.speedDom?"checked":""}> Cho cộng điểm tốc độ</label>
+    <button class="btn" id="reset">Xoá điểm</button>
+  </div>
+  <div class="scroll"><table class="sheet"><thead><tr><th>Chỉ số</th><th>Hoang dã</th><th>Đột biến</th><th>Cộng thêm</th><th class="barc">Phân bổ điểm</th><th>Giá trị</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <p class="note">Giá trị tính như trong game với hệ số server Official${st.srv==="sp"?" kèm Singleplayer":""}. Độ ngất tự nhận toàn bộ level hoang dã. Thanh xanh là điểm hoang dã và đột biến, thanh cam là điểm cộng sau khi thuần.</p>
+  <section id="colsec"><h3>Vùng màu</h3><p class="note">Bấm vào ô màu, hoặc gõ ID màu (ví dụ 52) hay tên màu vào ô của từng vùng rồi nhấn Enter. Gõ được cả ID thuốc nhuộm ngoài dải tự nhiên. Dải màu tự nhiên là những màu loài này có thể sinh ra trong tự nhiên.</p>
+    <label class="chk"><input type="checkbox" id="allc" ${st.allCol?"checked":""}> Hiện mọi màu và thuốc nhuộm</label>
+    <div class="colwrap"><div class="colpic"><canvas id="pic2" width="512" height="512" role="img" aria-label="Xem trước màu trên dino"></canvas><span id="picnote2" class="note"></span><span class="note">Rê chuột lên ô màu để xem thử, bấm để chọn.</span></div>
+    <div class="regions" id="regs"></div></div>
+    <div class="cmd"><code id="cmd"></code><button class="btn" id="copy">Sao chép lệnh</button></div>
+  </section>
+  <section id="imp"><h3>Nhập dino từ game</h3>
+    <div class="impgrid">
+      <div class="panel">
+        <h4>Từ file export của ARK</h4>
+        <p class="note">Trong game, mở túi đồ của dino đã thuần và bấm <b>Export</b>. ARK lưu file .ini vào thư mục <code>ShooterGame\\Saved\\DinoExports\\</code> trong thư mục cài game (ASA trên Steam: <code>steamapps\\common\\ARK Survival Ascended\\ShooterGame\\Saved\\DinoExports\\</code>). Chọn hoặc kéo thả một hay nhiều file vào đây.</p>
+        <label class="drop" id="drop" for="file"><input type="file" id="file" accept=".ini,.txt" multiple><span>Kéo thả file DinoExport .ini vào đây, hoặc bấm để chọn</span></label>
+        <div class="cmd"><label class="btn" for="dir">Chọn cả thư mục DinoExports</label><input type="file" id="dir" webkitdirectory multiple hidden><span class="note">Nhập mọi file trong thư mục, dino đã có sẽ được cập nhật.</span></div>
+        <div id="auto" class="auto"></div>
+      </div>
+      <div class="panel">
+        <h4>Nhập tay chỉ số đang thấy trong game</h4>
+        <p class="note">Dùng loài đang chọn (${esc(sp.n)}). Nhập level, các chỉ số như trên màn hình, trang sẽ tính ngược ra điểm.</p>
+        <div class="mrow"><label for="m-lv">Level<input id="m-lv" type="number" min="1" value="${st.cur?st.cur.level:""}"></label>
+          <label for="m-mode">Trạng thái<select id="m-mode"><option value="tamed">Đã thuần</option><option value="bred">Nuôi từ trứng</option><option value="wild">Hoang dã</option></select></label>
+          <label for="m-ib">Imprint (%)<input id="m-ib" type="number" min="0" max="100" step="0.01" value="0"></label></div>
+        <div class="mstats">${shown(sp).map(i=>`<label for="m-${i}">${esc(statName(sp,i)[0])}${PCT.has(i)?" (%)":""}<input id="m-${i}" type="number" step="any" inputmode="decimal"></label>`).join("")}</div>
+        <div class="mrow"><label for="m-name">Tên (tuỳ chọn)<input id="m-name" type="text" maxlength="40"></label><button class="btn pri" id="m-go">Tính ngược điểm</button></div>
+      </div>
+    </div>
+    <div id="impmsg" class="msg" role="status"></div>
+    <details id="libbox" ${store.get("libOpen",true)?"open":""}><summary><span class="sum">Kho dino đã nhập</span> <span id="libcnt" class="cnt"></span></summary>
+      <div class="libbar"><input id="lq" type="search" placeholder="Tìm tên, loài, người thuần…" aria-label="Tìm trong kho" value="${esc(st3.q)}">
+        <select id="lsp" aria-label="Lọc theo loài"></select>
+        <select id="lsex" aria-label="Lọc giới tính"><option value="">Mọi giới</option><option value="m">Đực</option><option value="f">Cái</option></select>
+        <select id="lsort" aria-label="Sắp xếp"><option value="new">Mới nhập trước</option><option value="lv">Level cao trước</option><option value="name">Tên A-Z</option><option value="sp">Theo loài</option></select><button class="btn danger" id="lclr" type="button">Xoá tất cả</button></div><div id="lclrmsg" class="msg" role="status"></div>
+      <div id="lib" class="libwrap"></div></details>
+  </section>
+  <section id="card"><h3>Ảnh thẻ dino</h3><p class="note">Ảnh gồm tên, level, điểm hoang dã (W), đột biến (M), điểm cộng (D), chỉ số và màu từng vùng. Ảnh luôn theo đúng số liệu đang hiện ở trên.</p>
+    <div class="cmd"><button class="btn pri" id="mk">Tạo ảnh</button><button class="btn" id="dl" hidden>Tải PNG</button><button class="btn" id="cp" hidden>Sao chép ảnh</button><span id="cardmsg" class="note"></span></div>
+    <div id="cardout"></div></section>
+  <section id="basesec"><h3>Thông số gốc</h3><p class="note">Số liệu thô trong game: B giá trị gốc, Iw tăng mỗi level hoang dã, Id tăng mỗi level cộng, Ta cộng khi thuần, Tm nhân khi thuần (chưa nhân hệ số server).</p>
+    <div class="scroll"><table><thead><tr><th>Chỉ số</th><th>B</th><th>Iw</th><th>Id</th><th>Ta</th><th>Tm</th></tr></thead><tbody>${shown(sp).map(i=>{const r=sp.s[i],n=statName(sp,i);return`<tr><td>${esc(n[0])}</td>${r.map(x=>`<td class="n">${esc(+x.toFixed(6))}</td>`).join("")}</tr>`}).join("")}</tbody></table></div>
+  </section>
+  <section id="wikisec"><h3>Thông tin từ ARK Wiki</h3><div id="wiki" hidden></div><div id="wikidet" class="wdet"></div><p class="note" id="wikinote"></p></section>
+  <footer>Dữ liệu từ <a href="https://github.com/cadon/ARKStatsExtractor" target="_blank" rel="noopener">ARK Smart Breeding (ARKStatsExtractor)</a> của cadon, giấy phép MIT. Phiên bản dữ liệu ASE ${esc(COLORS.ver.ase)}, ASA ${esc(COLORS.ver.asa)}. Thông tin loài tóm tắt từ <a href="https://ark.wiki.gg" target="_blank" rel="noopener">ARK Official Community Wiki</a> (CC BY-NC-SA 3.0). Trang này không liên kết với Studio Wildcard.</footer>`;
+  renderSheet();renderColors();renderFacts();renderWiki();bindMain();bindFold()}
+
+const sumWild=()=>st.wild.reduce((a,b,i)=>a+(i===2?0:b),0);
+function renderSheet(){const sp=DB[st.game][st.sel];
+  $("rows").innerHTML=shown(sp).map(i=>{const n=statName(sp,i);
+    const inp=(arr,on)=>`<input type="number" min="0" max="999" inputmode="numeric" id="${arr}-${i}" data-a="${arr}" data-i="${i}" value="${arr==="wild"&&i===2?sumWild():st[arr][i]}" ${on&&!(arr==="wild"&&i===2)?"":"disabled"} aria-label="${esc(n[0])} ${arr}">`;
+    return`<tr><td class="sname">${esc(n[0])}<small>${esc(n[1])}</small></td><td>${inp("wild",canWild(sp,i)||i===2)}</td><td>${inp("mut",canWild(sp,i))}</td><td>${inp("dom",st.tamed&&canDom(sp,i))}</td>
+    <td class="barc"><div class="bar"><i id="bw-${i}"></i><i id="bd-${i}"></i></div></td><td class="val n" id="v-${i}"></td></tr>`}).join("");
+  updateSheet()}
+function updateSheet(){const sp=DB[st.game][st.sel];const te=st.te/100,ib=st.ib/100,sw=sumWild();
+  const idx=shown(sp);const wl=i=>i===2?sw:st.wild[i]+st.mut[i];const mx=Math.max(1,...idx.map(i=>wl(i)+st.dom[i]));
+  const val=i=>calc(sp,i,i===2?sw:st.wild[i],i===2?0:st.mut[i],st.dom[i],st.tamed,te,ib);
+  for(const i of idx){$("v-"+i).textContent=fmtN(val(i),i);$("bw-"+i).style.width=wl(i)/mx*100+"%";$("bd-"+i).style.width=st.dom[i]/mx*100+"%"}
+  if($("wild-2"))$("wild-2").value=sw;
+  const mut=st.mut.reduce((a,b)=>a+b,0),dom=st.tamed?st.dom.reduce((a,b)=>a+b,0):0;
+  const fig=i=>sp.s[i]?fmtN(val(i),i):"—";
+  $("big").innerHTML=[["Level hiện tại",(1+sw+mut+dom).toLocaleString("vi-VN")],["Máu",fig(0)],["Sát thương",fig(8)],["Trọng lượng",fig(7)],["Level hoang dã",(1+sw).toLocaleString("vi-VN")]]
+    .map(([k,v])=>`<div><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join("");
+  const lv=$("lv");if(lv&&document.activeElement!==lv)lv.value=1+sw}
+
+function colorInfo(id){if(id<0)return null;const C=COLORS.colors;if(id<C.length)return{id:id+1,name:C[id][0],hex:C[id][1]};
+  const d=id-1000,D=COLORS.dyes[st.game];if(d>=0&&d<D.length)return{id:(st.game==="asa"?COLORS.dyes.asaStart:COLORS.dyes.aseStart)+d,name:D[d][0],hex:D[d][1]};return null}
+let WIKI=null;const loadWiki=()=>WIKI||(WIKI=fetch("wiki.json").then(r=>{if(!r.ok)throw new Error("wiki");return r.json()}));
+const VI_D={"Carnivore":"Ăn thịt","Herbivore":"Ăn cỏ","Omnivore":"Ăn tạp","Piscivore":"Ăn cá","Sanguinivore":"Hút máu","Carrion feeder":"Ăn xác","Coprophagic":"Ăn phân","Insectivore":"Ăn côn trùng","Ovivore":"Ăn trứng","Minerals":"Ăn khoáng","Flame Eater":"Ăn lửa","Free Will":"Tự do"};
+const VI_T={"Aggressive":"Hung dữ","Extremely Aggressive":"Cực kỳ hung dữ","Territorial":"Bảo vệ lãnh thổ","Extremely Territorial":"Cực kỳ bảo vệ lãnh thổ","Docile":"Hiền lành","Passive":"Thụ động","Skittish":"Nhút nhát","Neutral":"Trung lập","Friendly":"Thân thiện","Curious":"Tò mò","Reactive":"Phản ứng khi bị tấn công","Evasive":"Lẩn tránh","Cowardly":"Nhát gan","Fearful":"Sợ hãi","Patient":"Kiên nhẫn","Loyal":"Trung thành","Defensive":"Phòng thủ","Opportunistic":"Cơ hội","Elusive":"Khó nắm bắt","Wrathful":"Thịnh nộ","Short-Tempered":"Nóng tính","Nocturnally Aggressive":"Hung dữ về đêm","Oblivious":"Ngơ ngác","Stupid":"Ngốc nghếch","Naive":"Ngây thơ","Frenzied":"Điên cuồng","Calculating":"Toan tính","Languorous":"Uể oải","Flippant":"Lơ đễnh"};
+const VI_G={"Terrestrial":"Trên cạn","Aerial":"Trên không","Aquatic":"Dưới nước","Amphibious":"Lưỡng cư (cạn và nước)","Dinosaurs":"Khủng long","Mammals":"Thú","Birds":"Chim","Reptiles":"Bò sát","Fish":"Cá","Invertebrates":"Không xương sống","Synapsids":"Synapsid","Amphibians":"Lưỡng cư","Event Creatures":"Sự kiện","Bosses":"Boss","Mechanical Creatures":"Máy móc","Tek Creatures":"Tek","Zombie Creatures":"Zombie"};
+const VI_Y={"Yes":"Có","No":"Không","Flying":"Có, bay","Swimming":"Có, bơi"};
+function wikiFind(W,n){const seen=new Set();const get=k=>{let r=W[k],g=0;while(r&&r["="]&&g++<4){k=r["="];r=W[k]}return r?[k,r]:null};
+  let hit=get(n);if(hit)return hit;
+  const b=n.replace(/^(Aberrant|Tek|X-|R-|Skeletal|Brute|Alpha|Corrupted|Enraged|Elite|Polar|Bionic|Primal|Zombie|Toxic|Lava|Ice|Fire|Poison|Lightning)\s*/i,"").replace(/\s*(Ghost|Queen|King|Boss|\(.*\))$/i,"").trim();
+  return get(b)||get(n.split(" ").pop())}
+const WKB={};const wkBundle=c=>WKB[c]||(WKB[c]=fetch("wk/"+c+".json").then(r=>{if(!r.ok)throw new Error("wk");return r.json()}));
+let SMP;const smpP=(async()=>{try{SMP=window.claude&&window.claude.use?await window.claude.use("sample"):null}catch(e){SMP=null}return SMP})();
+const TRQ={};
+function cleanHtml(h){const d=new DOMParser().parseFromString("<div>"+h+"</div>","text/html");const OK=new Set(["P","UL","LI","B","I","H5","STRONG","EM"]);
+  const walk=n=>[...n.childNodes].map(c=>{if(c.nodeType===3)return esc(c.textContent);if(c.nodeType!==1)return"";const t=c.tagName;const inner=walk(c);
+    if(!OK.has(t))return inner;const tg=t==="STRONG"?"b":t==="EM"?"i":t.toLowerCase();return`<${tg}>${inner}</${tg}>`}).join("");
+  return walk(d.body.firstChild)}
+function trKey(pg,t){return"vi."+pg+"."+t}
+async function translate(pg,t,h,body,btn){const k=trKey(pg,t);const c=store.get(k,null);if(c){body.innerHTML=c;return true}
+  if(TRQ[k])return TRQ[k];
+  const S=await smpP;if(!S){return false}
+  body.dataset.st="busy";if(btn)btn.disabled=true;const old=body.innerHTML;body.insertAdjacentHTML("afterbegin",`<p class="note trn">Đang dịch sang tiếng Việt…</p>`);
+  const prompt=`Dịch đoạn HTML sau (nội dung wiki về sinh vật trong game ARK: Survival Ascended) sang tiếng Việt tự nhiên, dễ hiểu cho người chơi Việt Nam.
+Quy tắc:
+- Giữ nguyên cấu trúc thẻ HTML (p, ul, li, b, i, h5), chỉ dịch phần chữ.
+- Giữ nguyên tên riêng trong game bằng tiếng Anh: tên sinh vật (Rex, Deinotherium...), tên vật phẩm, vũ khí, yên, tài nguyên, bản đồ, hiệu ứng (Beer Jar, Wood, Rally Call...). Thuật ngữ chỉ số có thể dịch kèm tên gốc lần đầu nếu cần, ví dụ "sát thương (Melee)".
+- Các phím như primary, secondary, special 1, Ctrl giữ nguyên. "stamina" dịch là "thể lực", "hồi" giữ nguyên.
+- Không thêm lời giải thích, không bọc trong khối mã. Chỉ trả về HTML đã dịch.
+
+${h}`;
+  TRQ[k]=(async()=>{try{const r=await S(prompt,{modelTier:"quick",cache:true});let out=(r.text||"").replace(/^```(?:html)?\s*|\s*```$/g,"").trim();
+      if(!out)throw new Error("empty");out=cleanHtml(out);store.set(k,out);body.innerHTML=out;return true}
+    catch(e){body.innerHTML=old;const m=e&&e.code==="rate_limited"?"Đang bị giới hạn lượt dịch, thử lại sau ít phút.":e&&e.code==="not_granted"?"Chưa được cấp quyền dịch.":"Chưa dịch được mục này.";
+      body.insertAdjacentHTML("afterbegin",`<p class="note trn">${m}</p>`);return false}
+    finally{delete TRQ[k];body.dataset.st="";if(btn)btn.disabled=false}})();
+  return TRQ[k]}
+async function wikiDetail(sp,names){const box=$("wikidet");if(!box)return;box.innerHTML="";
+  for(const n of names.filter(Boolean)){let c=n[0].toLowerCase();if(!(c>="a"&&c<="z"))c="_";let B;try{B=await wkBundle(c)}catch(e){continue}
+    if(DB[st.game][st.sel]!==sp)return;const S=B[n];if(!S||!S.length)continue;
+    const S2=await smpP;const auto=!!S2&&store.get("viAuto",false);
+    box.innerHTML=`<div class="wtop"><p class="note">Nội dung chi tiết từ trang ${esc(n)} trên ARK Wiki. ${auto?"Các mục được dịch tự động sang tiếng Việt khi mở (tên sinh vật, vật phẩm giữ tiếng Anh như trong game).":"Nội dung gốc bằng tiếng Anh. Bấm “Dịch sang tiếng Việt” một lần, sau đó mọi mục sẽ tự dịch khi mở."}</p>
+      ${!auto?`<button class="btn pri sm" id="vion" type="button">Dịch sang tiếng Việt</button>`:""}</div>`+
+      S.map(([t,h],i)=>{const cached=store.get(trKey(n,t),null);return`<details class="wd" data-i="${i}"${i===0?" open":""}><summary>${esc(t)}<span class="wtag">${cached?"":""}</span></summary><div class="wdb">${cached||h}</div><div class="wfoot"><button class="lnk" data-orig="${i}" type="button">${cached?"Xem bản gốc tiếng Anh":""}</button></div></details>`}).join("");
+    const run=d=>{const i=+d.dataset.i,[t,h]=S[i];const body=d.querySelector(".wdb");if(store.get(trKey(n,t),null))return;return translate(n,t,h,body).then(ok=>{if(ok){const b=d.querySelector("[data-orig]");b.textContent="Xem bản gốc tiếng Anh"}})};
+    box.querySelectorAll("details.wd").forEach(d=>d.addEventListener("toggle",()=>{if(d.open&&store.get("viAuto",false))run(d)}));
+    box.addEventListener("click",e=>{const o=e.target.closest("[data-orig]");if(!o||!o.textContent)return;const i=+o.dataset.orig,[t,h]=S[i],body=box.querySelector(`details[data-i="${i}"] .wdb`);
+      if(o.dataset.en==="1"){body.innerHTML=store.get(trKey(n,t),h);o.dataset.en="";o.textContent="Xem bản gốc tiếng Anh"}else{body.innerHTML=h;o.dataset.en="1";o.textContent="Xem bản tiếng Việt"}});
+    const vb=$("vion");if(vb)vb.onclick=async()=>{if(!await smpP){box.querySelector(".wtop .note").textContent="Chỗ bạn đang mở trang chưa hỗ trợ dịch tự động. Hãy mở trang trên claude.ai trong trình duyệt, bấm nút này và cho phép, các bản dịch sẽ được lưu lại.";return}vb.disabled=true;const d=box.querySelector("details.wd[open]")||box.querySelector("details.wd");d.open=true;const ok=await run(d);
+      if(ok!==false){store.set("viAuto",true);vb.remove();box.querySelector(".wtop .note").textContent="Các mục được dịch tự động sang tiếng Việt khi mở (tên sinh vật, vật phẩm giữ tiếng Anh như trong game)."}else vb.disabled=false};
+    if(auto)box.querySelectorAll("details.wd[open]").forEach(run);
+    return}}
+const PER={Cretaceous:"kỷ Phấn Trắng",Jurassic:"kỷ Jura",Triassic:"kỷ Tam Điệp",Permian:"kỷ Permi",Devonian:"kỷ Devon",Silurian:"kỷ Silur",Cambrian:"kỷ Cambri",Carboniferous:"kỷ Than Đá",Paleocene:"thế Paleocen",Eocene:"thế Eocen",Oligocene:"thế Oligocen",Miocene:"thế Miocen",Pliocene:"thế Pliocen",Pleistocene:"thế Pleistocen",Plestiocene:"thế Pleistocen",Holocene:"thế Holocen",Cenozoic:"đại Tân Sinh",Neogene:"kỷ Neogen",Paleogene:"kỷ Paleogen",Danian:"tầng Dan","Post-Holocene":"sau thế Holocen",Anthropocene:"thế Nhân Sinh",Necrocene:"Necrocene",Unknown:"Không rõ","Seemingly Recent":"Có vẻ gần đây"};
+function viPeriod(v){const re=new RegExp("\\b("+Object.keys(PER).sort((a,b)=>b.length-a.length).join("|")+")\\b","g");let t=v.replace(re,k=>PER[k]);
+  return t.replace(/\bMid-late\b/gi,"Giữa đến Cuối").replace(/\bEarly\b/g,"Đầu").replace(/\b(Mid|Middle)\b/g,"Giữa").replace(/\bLate\b/g,"Cuối").replace(/\s*\/\s*/g," / ").replace(/\s+-\s+/g," đến ").replace(/(\S)-(Đầu|Giữa|Cuối|kỷ|thế)/g,"$1 đến $2")}
+function renderWiki(){const sp=DB[st.game][st.sel],box=$("wiki");if(!box)return;
+  loadWiki().then(W=>{if(DB[st.game][st.sel]!==sp)return;const h=wikiFind(W,sp.n);
+    const url=n=>"https://ark.wiki.gg/wiki/"+encodeURIComponent(n.replace(/ /g,"_"));
+    if(!h){box.innerHTML=`<div><span>ARK Wiki</span><b style="white-space:normal">Chưa có dữ liệu tóm tắt cho loài này</b></div>`;$("wikinote").innerHTML=`Xem trang đầy đủ tại <a href="${url(sp.n)}" target="_blank" rel="noopener">ark.wiki.gg</a>.`;return}
+    const [k,r]=h;wikiDetail(sp,[r.p,k,sp.n]);const tr=(m,v)=>v.split(/,\s*/).map(x=>m[x]||x).join(", ");const f=[];
+    if(r.g)f.push(["Nhóm",tr(VI_G,r.g)]);if(r.d)f.push(["Chế độ ăn",tr(VI_D,r.d)]);if(r.t)f.push(["Tính khí",tr(VI_T,r.t)]);
+    if(r.tm)f.push(["Thuần được",VI_Y[r.tm]||r.tm]);if(r.rd)f.push(["Cưỡi được",VI_Y[r.rd]||r.rd]);if(r.sd)f.push(["Yên / trang bị",r.sd]);
+    if(r.sc)f.push(["Tên khoa học",r.sc]);if(r.pe)f.push(["Thời kỳ",viPeriod(r.pe)]);if(r.dr)f.push(["Vật phẩm thu được",r.dr.split(";").join(", ")]);
+    box.innerHTML=f.map(([a,v])=>`<div><span>${esc(a)}</span><b style="white-space:normal${a==="Tên khoa học"?";font-style:italic":""}">${esc(v)}</b></div>`).join("")||`<div><span>ARK Wiki</span><b>Trang wiki chưa ghi thông tin tóm tắt</b></div>`;
+    $("wikinote").innerHTML=`Tóm tắt từ trang <a href="${url(k)}" target="_blank" rel="noopener">${esc(k)}</a> trên ARK Official Community Wiki (ark.wiki.gg), nội dung theo giấy phép CC BY-NC-SA 3.0.${k!==sp.n?" Loài này dùng chung trang với loài gốc.":""}`;
+  }).catch(()=>{box.innerHTML=`<div><span>ARK Wiki</span><b>Không tải được dữ liệu wiki</b></div>`})}
+function findColor(q){q=String(q).trim();if(!q)return null;const C=COLORS.colors,D=COLORS.dyes[st.game],ds=st.game==="asa"?COLORS.dyes.asaStart:COLORS.dyes.aseStart;
+  if(/^\d+$/.test(q)){const n=+q;if(n>=1&&n<=C.length)return n-1;if(n>=ds&&n<ds+D.length)return 1000+n-ds;return null}
+  const k=norm(q),all=C.map((c,i)=>[i,c[0]]).concat(D.map((c,i)=>[1000+i,c[0]]));
+  let h=all.find(([,n])=>norm(n)===k)||all.find(([,n])=>norm(n).startsWith(k))||all.find(([,n])=>norm(n).includes(k));return h?h[0]:null}
+function setColorFrom(inp){const r=+inp.dataset.r,ix=findColor(inp.value);if(ix==null){inp.setCustomValidity("x");inp.title="Không tìm thấy màu này";inp.classList.add("bad");return}
+  st.col[r]=ix;renderColors();const n=document.querySelector(`.cid[data-r="${r}"]`);if(n)n.focus()}
+function unfold(id){const sec=$(id);if(sec&&sec.classList.contains("closed"))sec.querySelector(".fold").click()}
+function bindFold(){const shut=store.get("fold",{});
+  document.querySelectorAll("#main > section[id]").forEach(sec=>{const h=sec.querySelector("h3");if(!h||h.querySelector(".fold"))return;
+    const b=document.createElement("button");b.type="button";b.className="fold";h.appendChild(b);
+    const set=c=>{sec.classList.toggle("closed",c);b.textContent=c?"Hiện":"Ẩn";b.setAttribute("aria-expanded",String(!c));b.setAttribute("aria-label",(c?"Hiện mục ":"Ẩn mục ")+h.firstChild.textContent)};
+    set(!!shut[sec.id]);b.onclick=()=>{const c=!sec.classList.contains("closed");set(c);const f=store.get("fold",{});f[sec.id]=c;store.set("fold",f)}})}
+function renderColors(){const sp=DB[st.game][st.sel];const R=sp.c||[];
+  const allIds=COLORS.colors.map((_,i)=>i).concat(COLORS.dyes[st.game].map((_,i)=>1000+i));
+  $("regs").innerHTML=[0,1,2,3,4,5].map(r=>{const reg=R[r];
+    if(!reg)return`<div class="reg off"><div class="face"><b>Vùng ${r}</b><span>Không dùng</span></div></div>`;
+    const c=colorInfo(st.col[r]);const ids=st.allCol?allIds:reg[1];
+    return`<div class="reg"><div class="face" style="background:${c?c.hex:"transparent"}"><b>Vùng ${r} · ${esc(reg[0]||"")}</b><span>${c?esc(c.name)+" · ID "+c.id:"Chưa chọn"}</span></div>
+    <div class="pick"><input type="text" class="cid" data-r="${r}" list="cdl" placeholder="Nhập ID hoặc tên màu" aria-label="ID hoặc tên màu vùng ${r}" value="${c?c.id:""}"><button class="btn sm" data-set="${r}">Đặt</button></div>
+    <div class="pal">${ids.map(id=>{const x=colorInfo(id);return x?`<button class="sw" data-r="${r}" data-c="${id}" style="background:${x.hex}" title="${esc(x.name)} (ID ${x.id})" aria-label="${esc(x.name)} ID ${x.id}" aria-pressed="${id===st.col[r]}"></button>`:""}).join("")}</div></div>`}).join("");
+  if(!$("cdl")||$("cdl").dataset.g!==st.game){const d=$("cdl")||document.body.appendChild(Object.assign(document.createElement("datalist"),{id:"cdl"}));d.dataset.g=st.game;d.innerHTML=allIds.map(i=>{const x=colorInfo(i);return x?`<option value="${x.id}">${esc(x.name)}</option><option value="${esc(x.name)}">ID ${x.id}</option>`:""}).join("")}
+  const cmd=[0,1,2,3,4,5].filter(r=>R[r]&&st.col[r]>=0).map(r=>`cheat SetTargetDinoColor ${r} ${colorInfo(st.col[r]).id}`).join(" | ");
+  $("cmd").textContent=cmd||"Loài này không có dữ liệu vùng màu.";drawPic()}
+
+function renderFacts(){if(!$("facts"))return;const sp=DB[st.game][st.sel];const b=sp.b,sp1=st.srv==="sp";const f=[];
+  if(b){if(b[1])f.push(["Ấp trứng",dur(b[1]/(sp1?SP_BREED.hatch:1))]);if(b[0])f.push(["Mang thai",dur(b[0]/(sp1?SP_BREED.hatch:1))]);
+    f.push(["Trưởng thành",dur(b[2]/(sp1?SP_BREED.mature:1))]);
+    f.push(["Hồi giao phối",dur(b[3]*(sp1?SP_BREED.mating:1))+" đến "+dur(b[4]*(sp1?SP_BREED.mating:1))]);
+    if(b[5]||b[6])f.push(["Nhiệt độ trứng",`${b[5]} đến ${b[6]} °C`])}
+  else f.push(["Sinh sản","Không sinh sản được"]);
+  f.push(["Cách thuần",sp.t[0]?"Đánh ngất rồi cho ăn":sp.t[1]?"Cho ăn không bạo lực":sp.b?"Không thuần trực tiếp, lấy từ trứng hoặc sinh sản":"Không thuần được"]);
+  if(sp.ib&&sp.ib.length)f.push(["Bị giữ bởi",sp.ib.join(", ")]);
+  if(sp.h&&sp.h!==1)f.push(["Hệ số máu khi thuần","×"+sp.h]);
+  $("facts").innerHTML=f.map(([k,v])=>`<div><span>${esc(k)}</span><b style="white-space:normal">${esc(v)}</b></div>`).join("")}
+
+function bindMain(){
+  $("rows").addEventListener("input",e=>{const t=e.target;if(!t.dataset.a)return;const i=+t.dataset.i;if(i===2)return;st[t.dataset.a][i]=Math.max(0,Math.min(999,parseInt(t.value)||0));updateSheet()});
+  $("lv").addEventListener("change",e=>{spread(DB[st.game][st.sel],Math.max(1,parseInt(e.target.value)||1));refreshSheet()});
+  $("spread").onclick=()=>{spread(DB[st.game][st.sel],Math.max(1,parseInt($("lv").value)||1));refreshSheet()};
+  $("tamed").onchange=e=>{st.tamed=e.target.checked;refreshSheet()};
+  $("te").oninput=e=>{st.te=Math.max(0,Math.min(100,+e.target.value||0));updateSheet()};
+  $("ib").oninput=e=>{st.ib=Math.max(0,Math.min(100,+e.target.value||0));updateSheet()};
+  $("spd").onchange=e=>{st.speedDom=e.target.checked;if(!st.speedDom)st.dom[9]=0;refreshSheet()};
+  $("reset").onclick=()=>{st.wild=Array(12).fill(0);st.mut=Array(12).fill(0);st.dom=Array(12).fill(0);refreshSheet()};
+  $("allc").onchange=e=>{st.allCol=e.target.checked;renderColors()};
+  let hovT=0;$("regs").addEventListener("mouseover",e=>{const b=e.target.closest(".sw");if(!b)return;clearTimeout(hovT);hovT=setTimeout(()=>{const t=st.col.slice();t[+b.dataset.r]=+b.dataset.c;drawPic(t)},40)});
+  $("regs").addEventListener("mouseleave",()=>{clearTimeout(hovT);drawPic()});
+  $("regs").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.classList.contains("cid")){e.preventDefault();setColorFrom(e.target)}});
+  $("regs").addEventListener("change",e=>{if(e.target.classList.contains("cid"))setColorFrom(e.target)});
+  $("regs").addEventListener("click",e=>{const sb=e.target.closest("[data-set]");if(sb){setColorFrom(document.querySelector(`.cid[data-r="${sb.dataset.set}"]`));return}const b=e.target.closest(".sw");if(!b)return;st.col[+b.dataset.r]=+b.dataset.c;renderColors()});
+  bindExtra();
+  $("copy").onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText($("cmd").textContent);b.textContent="Đã chép"}catch(err){b.textContent="Không chép được"}setTimeout(()=>b.textContent="Sao chép lệnh",1500)};
+}
+const refreshSheet=()=>renderSheet();
+
+// ---------- dino picture ----------
+const IMGC={};
+const BUND={};
+const bundle=k=>BUND[k]||(BUND[k]=fetch("img/"+k+".json").then(r=>{if(!r.ok)throw new Error("img");return r.json()}));
+const loadImg=src=>IMGC[src]||(IMGC[src]=(async()=>{const name=src.replace(/^img\//,"").replace(/\.webp$/,"");let k=name[0].toLowerCase();if(!/[a-z]/.test(k))k="_";
+  const B=await bundle(k);const url=B[name];if(!url)throw new Error("img");
+  return await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error("img"));i.src=url})})());
+const hexRgb=h=>[1,3,5].map(k=>parseInt(h.slice(k,k+2),16));
+async function coloredCanvas(sp,cols){if(!sp.img)return null;
+  const base=await loadImg("img/"+sp.img+".webp");const w=base.naturalWidth,h=base.naturalHeight;
+  const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.drawImage(base,0,0);
+  if(sp.nm)return c;
+  let mask;try{mask=await loadImg("img/"+sp.img+"_m.webp")}catch(e){return c}
+  const mc=document.createElement("canvas");mc.width=w;mc.height=h;const mx=mc.getContext("2d");mx.drawImage(mask,0,0,w,h);
+  const R=sp.c||[];const rgb=[0,1,2,3,4,5].map(r=>{const ci=R[r]&&cols[r]>=0?colorInfo(cols[r]):null;return ci?hexRgb(ci.hex):null});
+  const id=x.getImageData(0,0,w,h),d=id.data,m=mx.getImageData(0,0,w,h).data;
+  for(let p=0;p<d.length;p+=4){if(!d[p+3])continue;const r=m[p],g=m[p+1],b=m[p+2];let fr=d[p],fg=d[p+1],fb=d[p+2];
+    for(let k=0;k<6;k++){const C=rgb[k];if(!C)continue;
+      const o=(k===0?Math.max(0,r-g-b):k===1?Math.max(0,g-r-b):k===2?Math.max(0,b-r-g):k===3?Math.min(g,b):k===4?Math.min(r,g):Math.min(r,b))/255;
+      if(!o)continue;const cl=v=>v<0?0:v>255?255:v;
+      fr=o*cl(fr+C[0]-128)+(1-o)*fr;fg=o*cl(fg+C[1]-128)+(1-o)*fg;fb=o*cl(fb+C[2]-128)+(1-o)*fb}
+    d[p]=fr;d[p+1]=fg;d[p+2]=fb}
+  x.putImageData(id,0,0);return c}
+let picTok=0;
+async function drawPic(cols){const cv=$("pic2");if(!cv)return;const sp=DB[st.game][st.sel];const tok=++picTok;cols=cols||st.col;
+  let c=null;try{c=await coloredCanvas(sp,cols)}catch(e){c=null}
+  if(tok!==picTok||!$("pic2"))return;const saved=st.col;st.col=cols;
+  for(const [id,nid] of [["pic","picnote"],["pic2","picnote2"]]){const v=$(id);if(!v)continue;const x=v.getContext("2d"),W=v.width;x.clearRect(0,0,W,W);
+    if(c){x.imageSmoothingQuality="high";x.drawImage(c,0,0,W,W);$(nid).textContent=sp.nm?"Ảnh chưa có mặt nạ màu":""}
+    else{drawPie(x,W/2,W/2,W*.43,sp);$(nid).textContent="Chưa có ảnh cho loài này, hiện vòng màu"}}
+  st.col=saved}
+function drawPie(x,cx,cy,rad,sp){const R=sp.c||[];const regs=[0,1,2,3,4,5].filter(r=>R[r]);if(!regs.length){x.fillStyle="#8884";x.beginPath();x.arc(cx,cy,rad,0,7);x.fill();return}
+  regs.forEach((r,k)=>{const ci=colorInfo(st.col[r]);x.fillStyle=ci?ci.hex:"#ccc";x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,rad,-Math.PI/2+k/regs.length*2*Math.PI,-Math.PI/2+(k+1)/regs.length*2*Math.PI);x.closePath();x.fill()});
+  x.strokeStyle="#0004";x.lineWidth=2;x.beginPath();x.arc(cx,cy,rad,0,7);x.stroke()}
+
+// ---------- import: parse export file ----------
+function colorIdx(r,g,b,a){if(r===0&&g===0&&b===0&&a===1)return -1;
+  let best=-1,bd=1e9;const L=COLORS.lin;
+  const test=(c,idx)=>{const dd=(c[0]-r)**2+(c[1]-g)**2+(c[2]-b)**2+((c[3]||0)-a)**2;if(dd<bd){bd=dd;best=idx}};
+  L.colors.forEach((c,i)=>test(c,i));(L[st.game]||[]).forEach((c,i)=>test(c,1000+i));return best}
+function parseExport(text){const o={vals:Array(12).fill(null),cols:Array(6).fill(-1)};let inStat=false,si=-1,found=false;
+  for(const line of text.split(/\r?\n/)){if(line.trim().startsWith(";"))continue;
+    if(line.includes("[Max Character Status Values]")){inStat=true;continue}
+    const k=line.indexOf("=");if(k<0)continue;const name=line.slice(0,k).trim(),t=line.slice(k+1).trim(),v=parseFloat(t);
+    if(inStat){si++;if(si>=12)inStat=false;else{o.vals[si]=(isNaN(v)?null:v+(PCT.has(si)?1:0));continue}}
+    const cm=name.match(/^ColorSet\[(\d)\]$/);
+    if(cm){const m=t.match(/R=([-\d.eE]+),G=([-\d.eE]+),B=([-\d.eE]+),A=([-\d.eE]+)/);if(m)o.cols[+cm[1]]=colorIdx(+m[1],+m[2],+m[3],+m[4]);continue}
+    switch(name){case"DinoID1":o.id1=t;break;case"DinoID2":o.id2=t;break;case"DinoClass":o.bp=t;found=true;break;case"DinoNameTag":o.tag=t;break;case"bIsFemale":o.sex=t==="True"?"f":"m";break;
+      case"TamedName":o.name=t;break;case"TamerString":o.tamer=t;break;case"ImprinterName":o.imprinter=t;break;
+      case"RandomMutationsMale":o.mutM=v|0;break;case"RandomMutationsFemale":o.mutF=v|0;break;
+      case"CharacterLevel":o.level=v|0;break;case"DinoImprintingQuality":o.ib=v;break;case"BabyAge":o.age=v;break}}
+  return found?o:null}
+const bpKey=s=>s.toLowerCase().replace(/_c$/,"").trim();
+function findSpecies(bp){const k=bpKey(bp),cls=k.split(".").pop();
+  for(const g of [st.game,st.game==="asa"?"ase":"asa"]){const L=DB[g];if(!L)continue;
+    let ix=L.findIndex(s=>bpKey(s.p)===k);if(ix<0)ix=L.findIndex(s=>bpKey(s.p).split(".").pop()===cls);if(ix>=0)return{g,ix}}
+  return null}
+
+// ---------- extraction: values -> level points ----------
+function extract(sp,V,level,ib,mode){const tamed=mode!=="wild",bred=mode==="bred";
+  const ok=(i,c,v)=>Math.abs(c-v)<=Math.max(PCT.has(i)?0.0006:0.06,Math.abs(v)*3e-5);
+  let W=null;
+  if(sp.s[2]&&V[2]!=null){for(let lw=0;lw<level;lw++){if(ok(2,calc(sp,2,lw,0,0,tamed,1,ib,true,false),V[2])){W=lw;break}}
+    if(W==null)return{err:"Không khớp được chỉ số Độ ngất với level đã cho. Kiểm tra lại loài hoặc level."}}
+  const S=shown(sp).filter(i=>i!==2&&V[i]!=null&&!isNaN(V[i]));
+  const slack=shown(sp).some(i=>i!==2&&sp.s[i]&&sp.s[i][1]===0&&!((sp.sk||0)>>i&1));
+  const maxW=W!=null?W:level-1,maxD=tamed?(W!=null?level-1-W:level-1):0;
+  if(maxD<0)return{err:"Level nhỏ hơn số level hoang dã tính từ Độ ngất."};
+  const C={},bad=[],noTm=[];
+  for(const i of S){for(const nt of [false,true]){if(C[i])break;if(nt&&!(params(sp,i)||{}).Tm)continue;const p=params(sp,i);if(nt)p.Tm=0;if(!p||(!p.B&&!((sp.la||0)>>i&1)))continue;const wOK=canWild(sp,i),dOK=tamed&&sp.s[i][2]!==0;const list=[];
+    const needTE=tamed&&!bred&&p.Tm>0;const mg=Math.max(PCT.has(i)?0.0007:0.07,Math.abs(V[i])*3e-5);
+    for(let ld=0;ld<=(dOK?maxD:0);ld++)for(let lw=0;lw<=(wOK?maxW:0);lw++){
+      if(needTE){const lo=calc(sp,i,lw,0,ld,true,0,ib,true,nt),hi=calc(sp,i,lw,0,ld,true,1,ib,true,nt);
+        if(V[i]<lo-mg||V[i]>hi+mg){if(V[i]<lo-mg&&wOK)break;continue}
+        const te=Math.min(1,Math.max(0,(V[i]-lo)/(hi-lo||1)));
+        if(ok(i,calc(sp,i,lw,0,ld,true,te,ib,true,nt),V[i]))list.push({lw,ld,te})}
+      else{const c=calc(sp,i,lw,0,ld,tamed,1,ib,true,nt);if(ok(i,c,V[i]))list.push({lw,ld,te:null});else if(c>V[i]+mg&&wOK&&p.Iw>0)break}}
+    if(list.length){C[i]=list;if(nt)noTm.push(i)}}
+    if(!C[i])bad.push(i)}
+  if(bad.length>2||bad.length>=Object.keys(C).length)return{err:`Không tìm được điểm cho chỉ số ${bad.map(i=>statName(sp,i)[0]).join(", ")}. Kiểm tra lại giá trị, level, imprint hoặc hệ số server.`};
+  const slack2=slack||bad.length>0;
+  const order=Object.keys(C).map(Number).sort((a,b)=>C[a].length-C[b].length);
+  const sols=[];let steps=0;const cur={};
+  function rec(k,sw,sd,tlo,thi){if(sols.length>=30||++steps>4e5)return;
+    if(k===order.length){const wfit=W==null?(slack2?sw+sd<=level-1:sw+sd===level-1):(slack2?sw<=W:sw===W);
+      const dfit=!tamed||W==null||(bad.length?sd<=maxD:sd===maxD);
+      if(wfit&&dfit)sols.push({pick:{...cur},te:tlo>thi?null:(tlo+thi)/2,sw,sd});return}
+    const i=order[k];
+    for(const c of C[i]){const nw=sw+c.lw,nd=sd+c.ld;if(nw>maxW||nd>maxD||(W==null&&nw+nd>level-1))continue;
+      let lo=tlo,hi=thi;if(c.te!=null){lo=Math.max(lo,c.te-0.006);hi=Math.min(hi,c.te+0.006);if(lo>hi)continue}
+      cur[i]=c;rec(k+1,nw,nd,lo,hi)}
+    delete cur[i]}
+  rec(0,0,0,-1,2);
+  if(!sols.length)return{err:"Không có cách chia điểm nào khớp với tất cả chỉ số. Kiểm tra lại level, imprint, trạng thái (thuần/nuôi) hoặc hệ số server."};
+  const nd=new Set(sols.map(x=>Object.keys(x.pick).map(i=>x.pick[i].lw+":"+x.pick[i].ld).join(","))).size;
+  const s=sols[0];const wild=Array(12).fill(0),dom=Array(12).fill(0);
+  for(const i in s.pick){wild[i]=s.pick[i].lw;dom[i]=s.pick[i].ld}
+  if(bad.length===1&&W!=null){wild[bad[0]]=W-s.sw;if(tamed)dom[bad[0]]=maxD-s.sd}
+  let te=bred?1:(s.te==null||s.te<0||s.te>1?(tamed?null:0):s.te);
+  return{wild,dom,te,n:nd,noTm,bad:bad.map(i=>statName(sp,i)[0]),W:W!=null?W:s.sw,rest:(W!=null?W:s.sw)-s.sw}}
+
+// ---------- library ----------
+const LIB_KEY="lib";
+const st3={q:"",sp:"",sex:"",sort:"new",limit:100};
+const libGet=()=>store.get(LIB_KEY,[]);
+function libAdd(cr){const L=libGet().filter(x=>x.id!==cr.id);L.unshift(cr);store.set(LIB_KEY,L.slice(0,200))}
+function curLine(){const c=st.cur;if(!c)return"";const sx=c.sex==="f"?"Cái":c.sex==="m"?"Đực":"";
+  return[c.name||"Chưa đặt tên",sx,"Level "+c.level,(c.mutM||c.mutF)?`Đột biến ${c.mutF||0}/${c.mutM||0}`:""].filter(Boolean).join(" · ")}
+function renderLib(){const el=$("lib");if(!el)return;const all=libGet();
+  $("libcnt").textContent=all.length?`(${all.length} con)`:"";
+  const spList=[...new Set(all.map(c=>c.species))].sort((a,b)=>a.localeCompare(b));
+  if(st3.sp&&!spList.includes(st3.sp))st3.sp="";
+  $("lsp").innerHTML=`<option value="">Mọi loài (${spList.length})</option>`+spList.map(n=>`<option value="${esc(n)}" ${n===st3.sp?"selected":""}>${esc(n)} (${all.filter(c=>c.species===n).length})</option>`).join("");
+  $("lsex").value=st3.sex;$("lsort").value=st3.sort;
+  if(!all.length){el.innerHTML=`<p class="note">Chưa có dino nào. Dino nhập từ file hoặc nhập tay sẽ được lưu ở đây, trên trình duyệt này.</p>`;return}
+  const q=norm(st3.q.trim());
+  let L=all.filter(c=>(!st3.sp||c.species===st3.sp)&&(!st3.sex||c.sex===st3.sex)&&(!q||norm([c.name,c.species,c.tamer||"",c.level].join(" ")).includes(q)));
+  const cmp={new:(a,b)=>(b.t||0)-(a.t||0),lv:(a,b)=>b.level-a.level,name:(a,b)=>(a.name||a.species).localeCompare(b.name||b.species),sp:(a,b)=>a.species.localeCompare(b.species)||b.level-a.level}[st3.sort];
+  L=L.slice().sort(cmp);const shownL=L.slice(0,st3.limit);const curId=st.cur&&st.cur.id;
+  const sw=c=>c.wild.reduce((a,b,i)=>a+(i===2?0:b),0);
+  el.innerHTML=L.length?`<table class="lt"><thead><tr><th>Tên</th><th>Màu</th><th>Giới</th><th>Level</th><th class="hm">Điểm W</th><th class="hm">Ngày nhập</th><th></th></tr></thead><tbody>${shownL.map(c=>{
+    const dots=(c.cols||[]).map(ci=>{const x=ci>=0?colorInfoG(ci,c.game):null;return x?`<i style="background:${x.hex}" title="${esc(x.name)}"></i>`:""}).join("");
+    return`<tr class="r${c.id===curId?" cur":""}" data-open="${esc(c.id)}" tabindex="0"><td class="nm">${esc(c.name||c.species)}<small>${c.name?esc(c.species):"Chưa đặt tên"} · ${esc(c.game.toUpperCase())}${c.warn?` · <span class="w">${esc(c.warn)}</span>`:""}</small></td>
+      <td><span class="dots">${dots}</span></td><td>${c.sex==="f"?"Cái":c.sex==="m"?"Đực":"—"}</td><td class="n">${esc(c.level)}</td><td class="n hm">${esc(sw(c))}</td>
+      <td class="n hm">${c.t?esc(new Date(c.t).toLocaleDateString("vi-VN")):"—"}</td><td><button class="x" data-del="${esc(c.id)}" aria-label="Xoá ${esc(c.name||c.species)}" title="Xoá">×</button></td></tr>`}).join("")}</tbody></table>
+    ${L.length>shownL.length?`<button class="btn more" id="lmore">Hiện thêm (${L.length-shownL.length} con nữa)</button>`:""}`
+    :`<p class="note">Không có dino nào khớp bộ lọc.</p>`;
+  const m=$("lmore");if(m)m.onclick=()=>{st3.limit+=100;renderLib()}}
+function colorInfoG(id,g){const C=COLORS.colors;if(id<C.length)return{id:id+1,name:C[id][0],hex:C[id][1]};const d=id-1000,D=COLORS.dyes[g];
+  return d>=0&&d<D.length?{id:(g==="asa"?COLORS.dyes.asaStart:COLORS.dyes.aseStart)+d,name:D[d][0],hex:D[d][1]}:null}
+async function openCreature(c){if(c.game!==st.game){st.game=c.game;store.set("game",c.game);for(const b of document.querySelectorAll(".seg button"))b.setAttribute("aria-pressed",b.dataset.g===c.game);await loadGame(c.game)}
+  const L=DB[c.game];let ix=L.findIndex(s=>s.p===c.p);if(ix<0)return msg("Không tìm thấy loài của dino này trong dữ liệu.",true);
+  st.sel=ix;st.wild=c.wild.slice();st.mut=(c.mut||Array(12).fill(0)).slice();st.dom=c.dom.slice();st.te=c.te==null?100:Math.round(c.te*1000)/10;st.ib=Math.round((c.ib||0)*10000)/100;
+  st.tamed=c.mode!=="wild";st.noTm=c.noTm||[];st.speedDom=st.dom[9]>0||(c.game==="ase"&&!L[ix].f);
+  st.col=(c.cols||[]).slice();while(st.col.length<6)st.col.push(-1);
+  st.cur={name:c.name,sex:c.sex,level:c.level,mutM:c.mutM,mutF:c.mutF,id:c.id};
+  const sp=L[ix];store.set("sp."+c.game,sp.n+"|"+sp.v.join(",")+"|"+(sp.x||""));renderList();renderMain()}
+function msg(t,err){const m=$("impmsg");if(m){m.textContent=t;m.className="msg"+(err?" err":"")}}
+function makeCreature(sp,g,r,meta){return{t:Date.now(),tamer:meta.tamer||"",id:meta.id||("c"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),game:g,p:sp.p,species:sp.n,name:meta.name||"",sex:meta.sex||"",level:meta.level,
+  ib:meta.ib||0,mode:meta.mode,te:r.te,noTm:r.noTm||[],wild:r.wild,dom:r.dom,mut:Array(12).fill(0),cols:meta.cols||st.col.slice(),mutM:meta.mutM||0,mutF:meta.mutF||0,
+  warn:[r.n>1?`${r.n} cách chia điểm cùng khớp, nên kiểm tra lại`:"",r.bad&&r.bad.length?`chưa khớp: ${r.bad.join(", ")} (có thể do hệ số server)`:""].filter(Boolean).join("; ")}}
+async function importFiles(files,quiet){let okN=0,last=null;const errs=[];
+  await Promise.all(["ase","asa"].map(loadGame));
+  for(const f of files){try{const o=parseExport(await f.text());if(!o){errs.push(f.name+": không phải file export của ARK");continue}
+      const loc=findSpecies(o.bp);if(!loc){errs.push(f.name+": chưa có dữ liệu cho "+(o.tag||o.bp));continue}
+      const sp=DB[loc.g][loc.ix];const bred=!!(o.imprinter||(o.ib>0)||(o.age!=null&&o.age<1));
+      const r=extract(sp,o.vals,o.level,o.ib||0,bred?"bred":"tamed");if(r.err){errs.push(f.name+": "+r.err);continue}
+      const c=makeCreature(sp,loc.g,r,{id:o.id1&&o.id2?"ark"+o.id1+"_"+o.id2:null,name:o.name,tamer:o.tamer,sex:sp.ng?"":o.sex,level:o.level,ib:o.ib,mode:bred?"bred":"tamed",cols:o.cols,mutM:o.mutM,mutF:o.mutF});
+      libAdd(c);last=c;okN++}catch(e){errs.push(f.name+": "+e.message)}}
+  if(last)await openCreature(last);else renderLib();
+  msg((okN?`Đã nhập ${okN} dino.${last&&last.warn?" Lưu ý với dino vừa mở: "+last.warn+".":""}`:"")+(errs.length?" Lỗi: "+errs.join(" | "):""),!okN)}
+function manualExtract(){const sp=DB[st.game][st.sel];const level=parseInt($("m-lv").value);if(!level)return msg("Nhập level của dino trước.",true);
+  const mode=$("m-mode").value,ib=(+$("m-ib").value||0)/100;const V=Array(12).fill(null);
+  for(const i of shown(sp)){const t=$("m-"+i).value.trim().replace(",",".");if(t!=="")V[i]=PCT.has(i)?parseFloat(t)/100:parseFloat(t)}
+  if(V.filter(v=>v!=null).length<3)return msg("Nhập ít nhất vài chỉ số, tốt nhất là tất cả kể cả Độ ngất.",true);
+  const r=extract(sp,V,level,ib,mode);if(r.err)return msg(r.err,true);
+  const c=makeCreature(sp,st.game,r,{name:$("m-name").value.trim(),level,ib,mode,cols:st.col.slice()});libAdd(c);
+  openCreature(c).then(()=>msg(`Đã tính xong: ${r.W} điểm hoang dã${r.te!=null&&mode==="tamed"?`, hiệu quả thuần khoảng ${(r.te*100).toFixed(1)}%`:""}.${r.n>1?` Có ${r.n} cách chia điểm cùng khớp, trang chọn cách đầu tiên.`:""}`))}
+
+// ---------- card image ----------
+async function makeCard(){const sp=DB[st.game][st.sel];
+  try{await Promise.all(['700 64px "Chakra Petch"','600 30px "Chakra Petch"','500 26px "Be Vietnam Pro"','700 26px "Be Vietnam Pro"'].map(f=>document.fonts.load(f)))}catch(e){}
+  const idx=shown(sp);const Wd=1600,rowH=62,top=200,H=Math.max(820,top+idx.length*rowH+110);
+  const cv=document.createElement("canvas");cv.width=Wd;cv.height=H;const x=cv.getContext("2d");
+  x.fillStyle="#ffffff";x.fillRect(0,0,Wd,H);x.fillStyle="#0d3b2e";x.fillRect(0,0,Wd,170);
+  x.fillStyle="#eaf5ee";x.font='700 64px "Chakra Petch", sans-serif';x.textBaseline="alphabetic";
+  const title=(st.cur&&st.cur.name?st.cur.name+" · ":"")+sp.n;x.fillText(title.length>40?title.slice(0,39)+"…":title,48,92);
+  const sw=sumWild(),mut=st.mut.reduce((a,b)=>a+b,0),dom=st.tamed?st.dom.reduce((a,b)=>a+b,0):0;
+  const sx=st.cur&&st.cur.sex?(st.cur.sex==="f"?"Cái":"Đực"):"";
+  const sub=[`Level ${1+sw+mut+dom}`,sx,st.tamed?(st.ib>0?`Imprint ${st.ib}%`:`Hiệu quả thuần ${st.te}%`):"Hoang dã",st.cur?`Đột biến ${st.cur.mutF||0}/${st.cur.mutM||0}`:"",st.game.toUpperCase()+(sp.v.length?" · "+sp.v.join(", "):"")].filter(Boolean).join("   ·   ");
+  x.font='500 26px "Be Vietnam Pro", sans-serif';x.fillStyle="#b9d6c6";x.fillText(sub,50,140);
+  // stat table
+  const L=48,cW=[L,330,430,530,770];x.fillStyle="#55665c";x.font='600 24px "Chakra Petch", sans-serif';
+  x.textAlign="right";x.fillText("W",cW[1],top);x.fillText("M",cW[2],top);x.fillText("D",cW[3],top);x.fillText("Giá trị",cW[4],top);x.textAlign="left";
+  const te=st.te/100,ib=st.ib/100;const maxL=Math.max(40,...idx.map(i=>(i===2?0:st.wild[i]+st.mut[i])+st.dom[i]));
+  idx.forEach((i,k)=>{const y=top+44+k*rowH;const n=statName(sp,i)[0];const w=i===2?sw:st.wild[i];
+    const v=calc(sp,i,w,i===2?0:st.mut[i],st.dom[i],st.tamed,te,ib);
+    x.fillStyle="#14201a";x.font='500 26px "Be Vietnam Pro", sans-serif';x.fillText(n,L,y);
+    x.font='700 28px "Chakra Petch", sans-serif';x.textAlign="right";x.fillText(String(w),cW[1],y);x.fillStyle="#55665c";x.fillText(String(i===2?0:st.mut[i]),cW[2],y);x.fillText(String(st.dom[i]),cW[3],y);
+    x.fillStyle="#14201a";x.fillText(fmtN(v,i),cW[4],y);x.textAlign="left";
+    const by=y+12,bw=cW[4]-L;x.fillStyle="#e4ece6";x.fillRect(L,by,bw,8);
+    if(i!==2){const a=(st.wild[i]+st.mut[i])/maxL*bw,b2=st.dom[i]/maxL*bw;const hue=Math.min(140,(st.wild[i]+st.mut[i])/maxL*140*1.3);
+      x.fillStyle=`hsl(${hue} 60% 42%)`;x.fillRect(L,by,a,8);x.fillStyle="#e2471f";x.fillRect(L+a,by,b2,8)}});
+  // colors
+  const R=sp.c||[];let cy=top;const cx=830;x.fillStyle="#55665c";x.font='600 24px "Chakra Petch", sans-serif';x.fillText("Màu",cx,cy);
+  [0,1,2,3,4,5].filter(r=>R[r]).forEach((r,k)=>{const y=top+50+k*70;const ci=colorInfo(st.col[r]);
+    x.fillStyle=ci?ci.hex:"#ddd";x.beginPath();x.arc(cx+26,y,26,0,7);x.fill();x.strokeStyle="#0005";x.lineWidth=2;x.stroke();
+    x.fillStyle="#14201a";x.font='700 24px "Chakra Petch", sans-serif';x.fillText(`[${r}] ${ci?ci.id:"—"}`,cx+66,y-4);
+    x.fillStyle="#55665c";x.font='500 20px "Be Vietnam Pro", sans-serif';x.fillText(((ci?ci.name+" · ":"")+(R[r][0]||"")).slice(0,30),cx+66,y+22)});
+  // picture
+  let pc=null;try{pc=await coloredCanvas(sp,st.col)}catch(e){}
+  const px=1150,py=190,ps=420;
+  if(pc){x.drawImage(pc,px,py,ps,ps)}else{drawPie(x,px+ps/2,py+ps/2,ps/2-30,sp)}
+  x.fillStyle="#8a9a90";x.font='500 18px "Be Vietnam Pro", sans-serif';x.fillText("Hồ sơ Dino ARK · dữ liệu và ảnh: ARK Smart Breeding (MIT)",48,H-30);
+  return cv}
+let cardBlob=null;
+async function doCard(){$("cardmsg").textContent="Đang vẽ…";const cv=await makeCard();
+  cardBlob=await new Promise(r=>cv.toBlob(r,"image/png"));const url=URL.createObjectURL(cardBlob);
+  $("cardout").innerHTML="";const im=new Image();im.src=url;im.alt="Ảnh thẻ dino";$("cardout").appendChild(im);
+  $("cp").hidden=!(navigator.clipboard&&window.ClipboardItem);
+  $("dl").hidden=!DL;$("cardmsg").textContent=DL?"":"Bấm giữ hoặc chuột phải vào ảnh để lưu."}
+let DL=null;
+(async()=>{try{DL=window.claude&&window.claude.use?await window.claude.use("downloads"):null}catch(e){DL=null}if($("dl")&&cardBlob)$("dl").hidden=!DL})();
+// ---------- desktop app: watch DinoExports folder ----------
+let DESK=null,autoTimer=null,autoBusy=false;
+const DEF_DIR="C:\\Program Files (x86)\\Steam\\steamapps\\common\\ARK Survival Ascended\\ShooterGame\\Saved\\DinoExports";
+const st2={dir:store.get("exportDir",DEF_DIR),auto:store.get("autoImport",false),status:""};
+(async()=>{try{DESK=window.claude&&window.claude.use?await window.claude.use("desktop"):null}catch(e){DESK=null}
+  renderAuto();
+  if(DESK&&DESK.fs){try{const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d");x.fillStyle="#0d3b2e";x.fillRect(0,0,256,256);
+    x.fillStyle="#ff7650";x.beginPath();x.arc(190,70,34,0,7);x.fill();x.fillStyle="#eaf5ee";x.font='700 120px "Chakra Petch", sans-serif';x.textAlign="center";x.textBaseline="middle";x.fillText("DN",122,150);
+    DESK.app.dock.setIcon(c.toDataURL("image/png")).catch(()=>{})}catch(e){}}
+  if(DESK&&DESK.fs&&st2.auto){try{if(await DESK.permissions.state("full-access")==="granted")startAuto()}catch(e){}}})();
+async function scanDir(dir,depth){let out=[];let ents;try{ents=await DESK.fs.readdir(dir)}catch(e){if(depth===0)throw e;return out}
+  const sep=dir.includes("\\")?"\\":"/";
+  for(const e of ents){const p=dir.replace(/[\\/]+$/,"")+sep+e.name;
+    if(e.isDirectory&&depth<2)out=out.concat(await scanDir(p,depth+1));
+    else if(e.isFile&&/\.ini$/i.test(e.name)){try{const s=await DESK.fs.stat(p);out.push({path:p,name:e.name,m:s.mtimeMs})}catch(x){}}}
+  return out}
+const ARKSUB="\\steamapps\\common\\ARK Survival Ascended\\ShooterGame\\Saved\\DinoExports";
+const CANDS=[DEF_DIR].concat("DEFGHC".split("").map(d=>d+":\\SteamLibrary"+ARKSUB)).concat("DEF".split("").map(d=>d+":\\Steam"+ARKSUB));
+async function findDir(){for(const c of CANDS){try{if(await DESK.fs.exists(c))return c}catch(e){}}return null}
+async function importFromDir(all){if(autoBusy)return;autoBusy=true;
+  try{if(st2.dir===DEF_DIR&&!(await DESK.fs.exists(st2.dir).catch(()=>false))){const f=await findDir();if(f){st2.dir=f;store.set("exportDir",f);const el=$("auto-dir");if(el)el.value=f}}
+    const files=await scanDir(st2.dir,0);const seen=store.get("seen",{});
+    const todo=files.filter(f=>all||seen[f.path]!==f.m);
+    if(todo.length){await importFiles(todo.map(f=>({name:f.name,text:()=>DESK.fs.readFile(f.path,"utf8")})));
+      for(const f of todo)seen[f.path]=f.m;store.set("seen",seen)}
+    st2.status=`Đã quét lúc ${new Date().toLocaleTimeString("vi-VN")}: ${files.length} file, ${todo.length} file mới.`}
+  catch(e){st2.status="Không đọc được thư mục: "+e.message.split(":")[0]+". Kiểm tra lại đường dẫn hoặc quyền truy cập.";stopAuto(true)}
+  finally{autoBusy=false;const el=$("auto-st");if(el)el.textContent=st2.status}}
+function startAuto(){stopAuto();autoTimer=setInterval(()=>importFromDir(false),3000);importFromDir(false);const el=$("auto-on");if(el)el.checked=true}
+function stopAuto(keep){if(autoTimer){clearInterval(autoTimer);autoTimer=null}if(keep){st2.auto=false;store.set("autoImport",false);const el=$("auto-on");if(el)el.checked=false}}
+async function renderAuto(){const el=$("auto");if(!el)return;
+  if(DESK&&DESK.fs){el.innerHTML=`<h4>Tự nhập khi bấm Export trong game</h4><p class="note">Trang đang chạy như app trên máy tính, nên đọc được thẳng thư mục export của ARK.</p>
+    <div class="mrow"><label for="auto-dir" style="flex:1 1 22em">Thư mục DinoExports<input id="auto-dir" type="text" value="${esc(st2.dir)}"></label></div>
+    <div class="mrow"><button class="btn pri" id="auto-now">Import ngay</button><label class="chk"><input type="checkbox" id="auto-on" ${autoTimer?"checked":""}> Tự nhập mỗi khi có file mới</label></div>
+    <p class="note" id="auto-st">${esc(st2.status)}</p>`;
+    $("auto-dir").onchange=e=>{st2.dir=e.target.value.trim();store.set("exportDir",st2.dir)};
+    $("auto-now").onclick=()=>{st2.dir=$("auto-dir").value.trim();store.set("exportDir",st2.dir);importFromDir(false)};
+    $("auto-on").onchange=e=>{st2.auto=e.target.checked;store.set("autoImport",st2.auto);st2.auto?startAuto():stopAuto()};return}
+  let inst="unavailable";try{inst=DESK&&DESK.install?await DESK.install.state():"unavailable"}catch(e){}
+  el.innerHTML=`<h4>Muốn bấm Export trong game là dino tự hiện lên?</h4><p class="note">Trình duyệt không cho trang web tự đọc thư mục trên máy. Hãy cài trang này thành app trong ứng dụng Claude trên máy tính, app sẽ tự theo dõi thư mục DinoExports và nhập ngay khi có file mới.</p>
+    ${inst==="available"?`<button class="btn pri" id="inst">Cài làm app trên máy tính</button>`:inst==="installed"?`<p class="note">App đã được cài trên máy này, hãy mở app "Hồ sơ Dino ARK" để dùng tính năng tự nhập.</p>`:`<p class="note">Mở trang này trong ứng dụng Claude trên máy tính và chọn "Install as app" trong menu của trang.</p>`}`;
+  const b=$("inst");if(b)b.onclick=async()=>{try{const r=await DESK.install.request();if(r==="cancelled")b.textContent="Đã huỷ, bấm lại để cài"}catch(e){b.textContent="Không cài được ở đây"}}}
+
+function bindExtra(){
+  renderLib();renderAuto();
+  const di=$("dir");di.onchange=()=>{const fs=[...di.files].filter(f=>/\.ini$/i.test(f.name));if(fs.length)importFiles(fs);else msg("Thư mục không có file .ini nào.",true);di.value=""};
+  $("go-imp").onclick=()=>{unfold("imp");$("imp").scrollIntoView({behavior:"smooth"})};
+  $("go-card").onclick=()=>{unfold("card");$("card").scrollIntoView({behavior:"smooth"});doCard()};
+  const fi=$("file"),dr=$("drop");
+  fi.onchange=()=>{if(fi.files.length)importFiles([...fi.files]);fi.value=""};
+  dr.addEventListener("dragover",e=>{e.preventDefault();dr.classList.add("over")});
+  dr.addEventListener("dragleave",()=>dr.classList.remove("over"));
+  dr.addEventListener("drop",e=>{e.preventDefault();dr.classList.remove("over");if(e.dataTransfer.files.length)importFiles([...e.dataTransfer.files])});
+  $("m-go").onclick=manualExtract;
+  $("libbox").addEventListener("toggle",e=>store.set("libOpen",e.target.open));
+  $("lq").oninput=e=>{st3.q=e.target.value;st3.limit=100;renderLib()};
+  $("lsp").onchange=e=>{st3.sp=e.target.value;st3.limit=100;renderLib()};
+  $("lsex").onchange=e=>{st3.sex=e.target.value;renderLib()};
+  $("lsort").onchange=e=>{st3.sort=e.target.value;renderLib()};
+  let clrT=0,arm=false;const clrB=$("lclr");
+  clrB.onclick=()=>{const n=libGet().length;if(!n){$("lclrmsg").textContent="Kho đang trống.";return}
+    if(!arm){arm=true;clrB.textContent=`Bấm lần nữa để xoá ${n} con`;clrB.classList.add("armed");clearTimeout(clrT);clrT=setTimeout(()=>{arm=false;clrB.textContent="Xoá tất cả";clrB.classList.remove("armed")},4000);return}
+    clearTimeout(clrT);arm=false;clrB.textContent="Xoá tất cả";clrB.classList.remove("armed");
+    const bak=libGet();store.set(LIB_KEY,[]);renderLib();
+    $("lclrmsg").innerHTML=`Đã xoá ${bak.length} con khỏi kho. <button class="btn sm" id="lundo" type="button">Hoàn tác</button>`;
+    $("lundo").onclick=()=>{const cur=libGet(),ids=new Set(cur.map(c=>c.id));store.set(LIB_KEY,cur.concat(bak.filter(c=>!ids.has(c.id))).slice(0,200));renderLib();$("lclrmsg").textContent=`Đã khôi phục ${bak.length} con.`}};
+  $("lib").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset.open){const c=libGet().find(c=>c.id===e.target.dataset.open);if(c)openCreature(c)}});
+  $("lib").addEventListener("click",e=>{const d=e.target.closest("[data-del]"),o=d?null:e.target.closest("[data-open]");
+    if(o){const c=libGet().find(c=>c.id===o.dataset.open);if(c)openCreature(c)}
+    if(d){store.set(LIB_KEY,libGet().filter(c=>c.id!==d.dataset.del));renderLib()}});
+  $("mk").onclick=doCard;
+  $("dl").onclick=async()=>{if(!DL||!cardBlob)return;const sp=DB[st.game][st.sel];
+    try{await DL.save({filename:((st.cur&&st.cur.name)||sp.n).replace(/[^\p{L}\p{N} _-]+/gu,"")+"_ARK.png",data:cardBlob});$("cardmsg").textContent="Đã lưu ảnh."}
+    catch(err){$("cardmsg").textContent=err&&err.code==="declined"?"Đã huỷ lưu.":"Không lưu được ở đây, hãy bấm giữ hoặc chuột phải vào ảnh để lưu."}};
+  $("cp").onclick=async()=>{try{await navigator.clipboard.write([new ClipboardItem({"image/png":cardBlob})]);$("cardmsg").textContent="Đã chép ảnh."}catch(e){$("cardmsg").textContent="Trình duyệt không cho chép ảnh, hãy lưu ảnh thay vì chép."}};
+}
+
+async function setGame(g){st.game=g;store.set("game",g);
+  for(const b of document.querySelectorAll(".seg button"))b.setAttribute("aria-pressed",b.dataset.g===g);
+  $("list").innerHTML=`<div class="note" style="padding:12px">Đang tải…</div>`;
+  const L=await loadGame(g);const want=store.get("sp."+g,"Rex||");
+  let ix=L.findIndex(s=>s.n+"|"+s.v.join(",")+"|"+(s.x||"")===want);if(ix<0)ix=L.findIndex(s=>s.n==="Rex"&&s.main);if(ix<0)ix=0;
+  st.speedDom=g==="ase"&&!L[ix].f;pick(ix)}
+
+$("q").addEventListener("input",e=>{st.q=e.target.value;renderList()});
+$("all").addEventListener("change",e=>{st.all=e.target.checked;renderList()});
+$("list").addEventListener("click",e=>{const b=e.target.closest(".li");if(!b)return;const ix=+b.dataset.ix;const sp=DB[st.game][ix];st.speedDom=st.game==="ase"&&!sp.f;pick(ix);if(innerWidth<860)$("main").scrollIntoView({behavior:"smooth"})});
+for(const b of document.querySelectorAll(".seg button"))b.addEventListener("click",()=>setGame(b.dataset.g));
+$("srv").value=st.srv;$("srv").addEventListener("change",e=>{st.srv=e.target.value;store.set("srv",st.srv);renderMain()});
+
+fetch("colors.json").then(r=>r.json()).then(c=>{COLORS=c;return setGame(st.game)}).catch(err=>{$("main").innerHTML=`<div class="load">Không tải được dữ liệu: ${esc(err.message)}</div>`});
+}
+</script>
+</body>
+</html>
